@@ -62,6 +62,8 @@ places a change of that kind has to touch.
 
 ## Conventions
 
+- UI and theme changes follow `DESIGN.md`: theme defaults, color precedence, states and
+  the differences from the other SDKs.
 - Match the surrounding code's style, naming, and comment density. Comments explain
   *why*, not *what*.
 - Public API changes ripple into **courier-flutter** and **courier-react-native**, which
