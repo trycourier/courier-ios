@@ -180,7 +180,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Write placeholder Env.swift
-        run: cp EnvSample.swift Example/Example/Env.swift
+        run: cp Example/EnvSample.swift Example/Example/Env.swift
 
       - name: Build Example for iOS Simulator
         working-directory: Example
