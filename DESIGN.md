@@ -8,6 +8,25 @@ it's aiming for.
 The Android, React Native and Flutter SDKs ship the same components. Section 9 lists
 where they differ today, so each SDK can keep its own copy of this file in the same shape.
 
+## Principles
+
+These hold for all Courier UI SDKs, web and mobile. Every rule below follows from them, and
+where a rule is unclear, they decide.
+
+1. **Good by default.** With no theme, every component looks finished in light and dark
+   mode.
+2. **Vanilla.** No brand voice of our own. On iOS that means the platform's default look:
+   system fonts, semantic system colors and native components, because iOS ships its own
+   UI kit.
+3. **Out of the way.** The SDK's UI sits inside the app's screens and follows the app's
+   appearance, and nothing it does changes the rest of the app.
+4. **Customizable all the way.** The integrator's theme beats our defaults and the brand.
+   When a theme isn't enough, the integrator can build their own UI on the SDK's inbox and
+   preferences data.
+
+A change that adds opinionated styling, or takes away a way to override, works against
+these.
+
 ## 1. Themes
 
 Every visual choice a customer can change goes through a theme object:
