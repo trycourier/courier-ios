@@ -433,7 +433,8 @@ class AuthViewController: UIViewController, UICollectionViewDelegate {
         do {
             let jwt = try await ExampleServer().fetchJwt(
                 tokenUrl: tokenUrl,
-                userId: userId
+                userId: userId,
+                restUrl: options[4].1
             )
             
             await Courier.shared.signIn(

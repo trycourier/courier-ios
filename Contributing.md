@@ -21,7 +21,7 @@ The Example never holds a Courier API key. It gets a JWT from a backend, the way
 COURIER_API_KEY=<your key> python3 Scripts/dev_token_server.py
 ```
 
-Then enter a user ID on the Example's Auth tab and sign in. The default token URL, `http://localhost:8080/token`, reaches the server from the simulator. On a physical device, start the server with `HOST=0.0.0.0` and set the Token URL to your Mac's address. The server mints a token for any user ID it's sent, so only run it on your own machine or a network you trust. For an EU workspace, also set `COURIER_API_URL=https://api.eu.courier.com`.
+Then enter a user ID on the Example's Auth tab and sign in. The default token URL, `http://localhost:8080/token`, reaches the server from the simulator. On a physical device, start the server with `HOST=0.0.0.0 ALLOWED_HOSTS=<your computer's address>` and set the Token URL to your Mac's address. The server mints a token for any user ID it's sent, so only run it on your own machine or a network you trust. For an EU workspace (or any environment other than US production), also set `COURIER_API_URL` to the REST URL the app uses, such as `https://api.eu.courier.com`. The app sends its REST URL with each token request, and the server refuses a mismatch with a message saying so. The server only answers JSON requests addressed to localhost, 127.0.0.1, 10.0.2.2 or `ALLOWED_HOSTS`. `python3 Scripts/dev_token_server_smoke.py` checks it against a mock, with no real key.
 
 ## CI secrets (GitHub Actions)
 

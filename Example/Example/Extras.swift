@@ -270,7 +270,9 @@ class ExampleServer {
         let errorDescription: String?
     }
     
-    internal func fetchJwt(tokenUrl: String, userId: String) async throws -> String {
+    /// `restUrl` is the REST URL the app signs in with. The token server refuses it when it
+    /// mints for a different environment, such as US tokens for an EU sign in.
+    internal func fetchJwt(tokenUrl: String, userId: String, restUrl: String) async throws -> String {
         
         guard let url = URL(string: tokenUrl) else {
             throw TokenError(errorDescription: "Token URL isn't a valid URL: \(tokenUrl)")
@@ -279,7 +281,7 @@ class ExampleServer {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["user_id": userId])
+        request.httpBody = try JSONEncoder().encode(["user_id": userId, "rest_url": restUrl])
         
         let data: Data
         let response: URLResponse
