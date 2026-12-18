@@ -64,14 +64,14 @@ let listener = await Courier.shared.addInboxListener(
   onMessageEvent: { message, index, feed, event in /* .added / .read / .archived ... */ }
 )
 
-// DATA (values you read)
+// DATA (values you read; each read needs await)
 
 // Messages in the main feed
-Courier.shared.feedMessages         // [InboxMessage]
+let messages = await Courier.shared.feedMessages         // [InboxMessage]
 // Messages in the archived feed
-Courier.shared.archivedMessages     // [InboxMessage]
+let archived = await Courier.shared.archivedMessages     // [InboxMessage]
 // Current page size
-Courier.shared.inboxPaginationLimit // Int
+let pageSize = await Courier.shared.inboxPaginationLimit // Int
 // Each InboxMessage: messageId, title, body, preview, subtitle,
 // isRead, isOpened, isArchived, created, actions
 
@@ -88,7 +88,7 @@ try await Courier.shared.archiveMessage(messageId)
 // Mark every message read
 try await Courier.shared.readAllInboxMessages()
 // Set the page size
-Courier.shared.setPaginationLimit(50)
+await Courier.shared.setPaginationLimit(50)
 // Load the next page (.feed or .archive)
 try await Courier.shared.fetchNextInboxPage(.feed)
 // Refresh from the server
