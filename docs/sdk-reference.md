@@ -202,8 +202,10 @@ try await socket.connect(
         print(message)
     },
     receivedMessageEvent: { event in
-        // Fires only when the event comes from a different connectionId
-        // Available events: .read, .unread, .markAllRead, .opened, .archive
+        // Fires only when the event comes from a different connectionId.
+        // MessageEvent's fields aren't public, so treat it as a signal to refresh.
+        // To react to a specific read, open, or archive, use the onMessageEvent
+        // callback of Courier.shared.addInboxListener instead.
         print(event)
     }
 )
