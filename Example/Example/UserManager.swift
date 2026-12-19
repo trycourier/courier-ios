@@ -14,7 +14,17 @@ class UserManager {
     private let defaults = UserDefaults.standard
     static let shared = UserManager()
     
-    private init() {}
+    // The local development token server (Scripts/dev_token_server.py). The simulator shares the
+    // Mac's network, so localhost reaches it. A physical device needs the Mac's address instead.
+    static let defaultTokenUrl = "http://localhost:8080/token"
+    
+    private init() {
+        // Builds before the token server saved a Courier API key here. Drop it.
+        var credentials = getCredentials()
+        if credentials.removeValue(forKey: "apiKey") != nil {
+            defaults.set(credentials, forKey: credentialsKey)
+        }
+    }
     
     @discardableResult
     func setCredential(key: String, value: String) -> [String: String]? {
@@ -29,7 +39,7 @@ class UserManager {
         return defaults.object(forKey: credentialsKey) as? [String: String] ?? [
             "userId": "",
             "tenantId": "",
-            "apiKey": Env.COURIER_AUTH_KEY,
+            "tokenUrl": UserManager.defaultTokenUrl,
             "environment": "Production",
             "restUrl": defaultUrls.rest,
             "graphqlUrl": defaultUrls.graphql,

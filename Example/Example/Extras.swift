@@ -252,58 +252,51 @@ extension Dictionary where Key == AnyHashable, Value == Any {
     
 }
 
+/**
+ Gets a Courier JWT for the example's sign in.
+
+ The app never holds a Courier API key. It asks a backend for a token, the way a production app
+ would. For local development, run `Scripts/dev_token_server.py` with your key in its environment;
+ the default token URL points at it. In your own app, point this at your backend, which should
+ authenticate the request and only mint a token for the user who is signed in.
+ */
 class ExampleServer {
     
     private struct Response: Codable {
         let token: String
     }
     
-    internal func generateJwt(baseUrl: String, authKey: String, userId: String) async throws -> String {
+    struct TokenError: LocalizedError {
+        let errorDescription: String?
+    }
+    
+    /// `restUrl` is the REST URL the app signs in with. The token server refuses it when it
+    /// mints for a different environment, such as US tokens for an EU sign in.
+    internal func fetchJwt(tokenUrl: String, userId: String, restUrl: String) async throws -> String {
         
-        return try await withCheckedThrowingContinuation({ (continuation: CheckedContinuation<String, Error>) in
-            
-            let url = URL(string: "\(baseUrl)/auth/issue-token")!
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            
-            request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.addValue("Bearer \(authKey)", forHTTPHeaderField: "Authorization")
-            
-            request.httpBody = try? JSONEncoder().encode([
-                "scope": "user_id:\(userId) write:user-tokens inbox:read:messages inbox:write:events read:preferences write:preferences read:brands",
-                "expires_in": "2 days"
-            ])
-            
-            let task = URLSession.shared.dataTask(with: request) { (data, response, error) in
-                if let data = data {
-                    // Log raw data as String
-                    if let rawString = String(data: data, encoding: .utf8) {
-                        print("Raw Response: \(rawString)")
-                    }
-                    
-                    // Log response headers
-                    if let httpResponse = response as? HTTPURLResponse {
-                        print("Status Code: \(httpResponse.statusCode)")
-                        print("Headers: \(httpResponse.allHeaderFields)")
-                    }
-                }
-                
-                if let error = error {
-                    print("Network Error: \(error)")
-                }
-                
-                do {
-                    let res = try JSONDecoder().decode(Response.self, from: data ?? Data())
-                    continuation.resume(returning: res.token)
-                } catch {
-                    print("Decode Error: \(error)")
-                    continuation.resume(throwing: error)
-                }
-            }
-            
-            task.resume()
-            
-        })
+        guard let url = URL(string: tokenUrl) else {
+            throw TokenError(errorDescription: "Token URL isn't a valid URL: \(tokenUrl)")
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["user_id": userId, "rest_url": restUrl])
+        
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await URLSession.shared.data(for: request)
+        } catch {
+            throw TokenError(errorDescription: "Couldn't reach the token server at \(tokenUrl). Is Scripts/dev_token_server.py running? \(error.localizedDescription)")
+        }
+        
+        if let status = (response as? HTTPURLResponse)?.statusCode, !(200..<300).contains(status) {
+            let body = String(data: data, encoding: .utf8) ?? ""
+            throw TokenError(errorDescription: "The token server returned \(status): \(body)")
+        }
+        
+        return try JSONDecoder().decode(Response.self, from: data).token
         
     }
     

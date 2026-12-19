@@ -104,7 +104,7 @@ class AuthViewController: UIViewController, UICollectionViewDelegate {
             ("Environment", selectedEnvironment.name),
             ("User ID", credentials["userId"] ?? ""),
             ("Tenant ID (Optional)", credentials["tenantId"] ?? ""),
-            ("API Key", credentials["apiKey"] ?? Env.COURIER_AUTH_KEY),
+            ("Token URL", credentials["tokenUrl"] ?? UserManager.defaultTokenUrl),
             ("REST URL", credentials["restUrl"] ?? ""),
             ("GraphQL URL", credentials["graphqlUrl"] ?? ""),
             ("Inbox GraphQL URL", credentials["inboxGraphqlUrl"] ?? ""),
@@ -388,7 +388,7 @@ class AuthViewController: UIViewController, UICollectionViewDelegate {
         switch row {
         case 1: userManager.setCredential(key: "userId", value: value)
         case 2: userManager.setCredential(key: "tenantId", value: value)
-        case 3: userManager.setCredential(key: "apiKey", value: value)
+        case 3: userManager.setCredential(key: "tokenUrl", value: value)
         case 4: userManager.setCredential(key: "restUrl", value: value)
         case 5: userManager.setCredential(key: "graphqlUrl", value: value)
         case 6: userManager.setCredential(key: "inboxGraphqlUrl", value: value)
@@ -416,7 +416,7 @@ class AuthViewController: UIViewController, UICollectionViewDelegate {
         
         let userId = options[1].1
         let tenantId = options[2].1.isEmpty ? nil : options[2].1
-        let apiKey = options[3].1
+        let tokenUrl = options[3].1
         
         // Ask for the user ID, then carry on signing in once it's set
         guard !userId.isEmpty else {
@@ -431,10 +431,10 @@ class AuthViewController: UIViewController, UICollectionViewDelegate {
         defer { setWorking(false) }
         
         do {
-            let jwt = try await ExampleServer().generateJwt(
-                baseUrl: options[4].1,
-                authKey: apiKey,
-                userId: userId
+            let jwt = try await ExampleServer().fetchJwt(
+                tokenUrl: tokenUrl,
+                userId: userId,
+                restUrl: options[4].1
             )
             
             await Courier.shared.signIn(

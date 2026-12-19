@@ -17,24 +17,43 @@ Both suites reference an `Env` class that is **gitignored** and absent from a fr
 checkout. Generate the placeholder version:
 
 ```bash
-sh env_setup.sh     # copies EnvSample.swift to Tests/CourierTests/Env.swift and Example/Example/Env.swift
+sh env_setup.sh     # copies EnvSample.swift to Tests/CourierTests/Env.swift, Example/EnvSample.swift to Example/Example/Env.swift
 ```
 
 Placeholders (`XXXXX`) are enough to **compile**, and the unit tests pass with them. The
 live suite needs real values; CI injects them from secrets. Never commit real
 credentials — `Env.swift` is gitignored precisely so they stay out of this public repo.
 
+## Pick a simulator
+
+Simulator names and OS versions depend on the installed Xcode, so a hard-coded destination
+goes stale. List what you have and use any iPhone:
+
+```bash
+xcrun simctl list devices available | grep iPhone
+```
+
 ## Unit tests (what CI requires)
 
-Deterministic, no network, seconds to run. This is the required `Test` job:
+Deterministic, no network, seconds to run. This is the required `Test` job. Like CI, it
+skips the live suites rather than allow-listing unit ones, so a new unit suite runs by
+default. Keep this list in step with `.github/workflows/ci.yml`:
 
 ```bash
 xcodebuild -scheme Courier_iOS \
-  -destination "platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5" \
+  -destination "platform=iOS Simulator,name=<an available iPhone>" \
   -test-timeouts-enabled YES \
   -default-test-execution-time-allowance 10 \
-  -only-testing:CourierTests/InboxModuleUnitTests \
-  -only-testing:CourierTests/TokenModuleUnitTests \
+  -skip-testing:CourierTests/AuthTests \
+  -skip-testing:CourierTests/BrandClientTests \
+  -skip-testing:CourierTests/CoreClientTests \
+  -skip-testing:CourierTests/InboxClientTests \
+  -skip-testing:CourierTests/InboxTests \
+  -skip-testing:CourierTests/PreferenceClientTests \
+  -skip-testing:CourierTests/ThreadingTests \
+  -skip-testing:CourierTests/TokenClientTests \
+  -skip-testing:CourierTests/TokenTests \
+  -skip-testing:CourierTests/TrackingClientTests \
   test
 ```
 
@@ -52,7 +71,7 @@ timeout's message:
 
 ```bash
 xcodebuild -scheme Courier_iOS \
-  -destination "platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5" \
+  -destination "platform=iOS Simulator,name=<an available iPhone>" \
   -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
   test
 ```

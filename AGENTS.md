@@ -43,12 +43,25 @@ code onto the SDK's private executor.
 sh env_setup.sh                          # generate the gitignored Env.swift files
 ./Scripts/update_package_version.sh      # bump the version in both files (needs `gum`)
 
-# unit tests (what CI requires)
+# unit tests (what CI requires): every suite except the live ones, as in ci.yml.
+# Use any iPhone simulator you have: `xcrun simctl list devices available`
 xcodebuild -scheme Courier_iOS \
-  -destination "platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5" \
-  -only-testing:CourierTests/InboxModuleUnitTests \
-  -only-testing:CourierTests/TokenModuleUnitTests test
+  -destination "platform=iOS Simulator,name=<an available iPhone>" \
+  -skip-testing:CourierTests/AuthTests \
+  -skip-testing:CourierTests/BrandClientTests \
+  -skip-testing:CourierTests/CoreClientTests \
+  -skip-testing:CourierTests/InboxClientTests \
+  -skip-testing:CourierTests/InboxTests \
+  -skip-testing:CourierTests/PreferenceClientTests \
+  -skip-testing:CourierTests/ThreadingTests \
+  -skip-testing:CourierTests/TokenClientTests \
+  -skip-testing:CourierTests/TokenTests \
+  -skip-testing:CourierTests/TrackingClientTests \
+  test
 ```
+
+The Example signs in through a local token server (`Scripts/dev_token_server.py`, see
+`Contributing.md`). Never give the Example app a Courier API key.
 
 ## Skills
 
